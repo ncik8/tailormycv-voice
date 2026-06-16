@@ -21,7 +21,19 @@ from prompts.questions import (
     FOLLOWUP_BY_ID,
 )
 
-LMM_URL = os.getenv("MINIMAX_BASE_URL", "https://api.minimax.io/v1") + "/chat/completions"
+# M3 chat completions endpoint. The env var carries the FULL URL
+# (no auto-appending) so Railway/prod configs can't silently produce
+# 404s by setting a "base" without the right path.
+LMM_URL = os.getenv("MINIMAX_CHAT_URL", "https://api.minimax.io/v1/chat/completions")
+# Backward-compat: if MINIMAX_BASE_URL is set, append /chat/completions
+# UNLESS it already ends with that path. Old env files used this var.
+_base = os.getenv("MINIMAX_BASE_URL")
+if _base and os.getenv("MINIMAX_CHAT_URL") is None:
+    if _base.rstrip("/").endswith("/chat/completions"):
+        LMM_URL = _base
+    else:
+        LMM_URL = _base.rstrip("/") + "/chat/completions"
+log.info(f"M3 chat completions URL: {LMM_URL}")
 LMM_MODEL = os.getenv("MINIMAX_MODEL", "MiniMax-M3")
 
 
@@ -76,10 +88,10 @@ def _call_m3(prompt: str, max_tokens: int = 4000, temperature: float = 0.3, time
             return None
         return content.strip()
     except requests.HTTPError as e:
-        log.error(f"M3 HTTP {e.response.status_code}: {e.response.text[:500]}")
+        log.error(f"M3 HTTP {e.response.status_code} on {LMM_URL}: {e.response.text[:500]}")
         return None
     except Exception as e:
-        log.error(f"M3 call failed: {type(e).__name__}: {e}")
+        log.error(f"M3 call failed: {type(e).__name__}: {e} | url={LMM_URL}")
         return None
 
 
