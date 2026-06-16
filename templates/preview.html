@@ -423,12 +423,13 @@
     </div>
   </details>
 
-  <details class="debug-panel" id="debug-panel">
+  <!-- Debug log + raw JSON hidden from production UI. Re-enable locally by removing style="display:none" or setting ?debug=1 in URL. -->
+  <details class="debug-panel" id="debug-panel" style="display:none">
     <summary>CV extraction debug</summary>
     <div class="debug-log" id="debug-log"></div>
   </details>
 
-  <details>
+  <details style="display:none">
     <summary class="raw-toggle">View raw JSON</summary>
     <pre class="raw">{{ cv|tojson(indent=2) }}</pre>
   </details>

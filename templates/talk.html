@@ -230,42 +230,6 @@
   .finish-steps .step .step-icon { width: 20px; text-align: center; }
   .finish-steps .step.active .step-icon { color: var(--accent); }
   .finish-steps .step.done .step-icon { color: #16a34a; }
-
-  .debug-panel {
-    margin-top: 32px;
-    background: #0a0a0a;
-    color: #00ff88;
-    font-family: "SF Mono", Menlo, Monaco, monospace;
-    font-size: 11px;
-    line-height: 1.5;
-    border: 1px solid #0a0a0a;
-  }
-  .debug-panel summary {
-    padding: 10px 14px;
-    cursor: pointer;
-    color: #00d4ff;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    background: #151515;
-    list-style: none;
-    font-family: "SF Mono", Menlo, monospace;
-  }
-  .debug-panel summary::-webkit-details-marker { display: none; }
-  .debug-panel summary::before { content: "▸ "; }
-  .debug-panel[open] summary::before { content: "▾ "; }
-  .debug-log {
-    padding: 12px 14px;
-    max-height: 240px;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    word-break: break-all;
-  }
-  .debug-log .lvl-info { color: #00ff88; }
-  .debug-log .lvl-warn { color: #ffaa00; }
-  .debug-log .lvl-err  { color: #ff4444; }
-  .debug-log .lvl-meta { color: #888; }
-  .debug-log .ts { color: #555; }
 </style>
 </head>
 <body>
@@ -322,12 +286,7 @@
     </div>
   </div>
 
-  <details class="debug-panel" id="debug-panel">
-    <summary>Debug log</summary>
-    <div class="debug-log" id="debug-log"></div>
-  </details>
-</div>
-
+  <details class="source-panel" id="source-panel" open>
 <script>
 const SID = {{ sid|tojson }};
 const TOTAL_QUESTIONS = {{ questions|length }};
@@ -344,8 +303,8 @@ let currentAudio = null;        // HTMLAudioElement if backend TTS, or null
 let isPaused = false;
 
 // === Debug log ===
-const debugEl = document.getElementById('debug-log');
-function debug(level, msg) {
+const debugEl = null;  // debug panel removed from production UI
+function debug(level, msg) { /* no-op — debug log hidden from users */ }
   const ts = new Date().toTimeString().slice(0, 8);
   const line = document.createElement('div');
   line.innerHTML = `<span class="ts">${ts}</span> <span class="lvl-${level}">${msg}</span>`;
