@@ -438,6 +438,7 @@
 // Build a debug view from the CV JSON: show what's present, what's missing, counts
 const cv = {{ cv|tojson }};
 const log = document.getElementById('debug-log');
+const isFallback = !!cv._extraction_fallback;
 
 function line(level, msg) {
   const ts = new Date().toTimeString().slice(0, 8);
@@ -452,8 +453,14 @@ function section(label) {
   log.appendChild(div);
 }
 
-line('meta', 'preview loaded | session=' + window.location.pathname.split('/').pop());
-line('meta', 'extraction succeeded — review fields below');
+if (isFallback) {
+  line('err', '⚠ EXTRACTION FAILED — M3 returned no parseable CV. Showing raw transcript in summary field as fallback.');
+  line('meta', 'Likely cause: M3 returned empty/garbled JSON for this transcript, OR API key issue, OR content too messy to parse.');
+  line('meta', 'Fix: edit the summary field manually, OR re-run with a cleaner audio recording.');
+} else {
+  line('meta', 'preview loaded | session=' + window.location.pathname.split('/').pop());
+  line('info', 'extraction succeeded — review fields below');
+}
 
 section('Personal');
 const p = cv.personal || {};
