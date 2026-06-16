@@ -192,6 +192,45 @@
   .finish-card h2 { font-size: 28px; font-weight: 500; margin-bottom: 16px; letter-spacing: -0.01em; }
   .finish-card p { color: var(--text-2); margin-bottom: 32px; }
 
+  /* === Spinner (loading indicator) === */
+  .spinner {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+  }
+  .spinner.lg {
+    width: 48px; height: 48px;
+    border-width: 3px;
+    margin-bottom: 24px;
+  }
+  .spinner.sm { width: 14px; height: 14px; border-width: 1.5px; }
+  .spinner-inline { display: inline-flex; align-items: center; gap: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Step-by-step progress for finish-card */
+  .finish-steps {
+    text-align: left;
+    max-width: 360px;
+    margin: 0 auto 24px;
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .finish-steps .step {
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 0;
+    opacity: 0.4;
+    transition: opacity 0.3s;
+  }
+  .finish-steps .step.active { opacity: 1; }
+  .finish-steps .step.done { opacity: 0.6; }
+  .finish-steps .step .step-icon { width: 20px; text-align: center; }
+  .finish-steps .step.active .step-icon { color: var(--accent); }
+  .finish-steps .step.done .step-icon { color: #16a34a; }
+
   .debug-panel {
     margin-top: 32px;
     background: #0a0a0a;
@@ -271,7 +310,13 @@
   <div id="finish-area" style="display: none;">
     <div class="question-card finish-card">
       <h2>That's it — seven questions, done.</h2>
-      <p>Give me a few seconds to extract your CV…</p>
+      <p>Give me a moment to extract your CV from what you said…</p>
+      <div class="spinner lg" id="finish-spinner" aria-label="Processing"></div>
+      <div class="finish-steps" id="finish-steps">
+        <div class="step" id="step-transcribe"><span class="step-icon">○</span><span>Transcribing your answers</span></div>
+        <div class="step" id="step-extract"><span class="step-icon">○</span><span>Extracting your CV with AI</span></div>
+        <div class="step" id="step-format"><span class="step-icon">○</span><span>Formatting for preview</span></div>
+      </div>
       <div id="finish-status" class="status"></div>
     </div>
   </div>
@@ -747,15 +792,27 @@ async function finishInterview() {
   document.getElementById('finish-area').style.display = 'block';
   Array.from(progressEl.children).forEach(d => { d.classList.remove('active'); d.classList.add('done'); });
 
+  // Step 1: transcribing (audio is already transcribed per-question, so flash this fast)
+  setStep('step-transcribe', 'active');
+  await new Promise(r => setTimeout(r, 300));
+  setStep('step-transcribe', 'done');
+
+  // Step 2: extracting CV (the long one — M3 call, ~10s)
+  setStep('step-extract', 'active');
   document.getElementById('finish-status').textContent = 'Extracting your CV from the transcript…';
+
   try {
     const r = await fetch('/api/finish', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ sid: SID }),
     });
+
+    setStep('step-extract', 'done');
+
     if (!r.ok) {
       const data = await r.json();
+      document.getElementById('finish-spinner').style.display = 'none';
       document.getElementById('finish-status').textContent = 'Error: ' + (data.error || 'unknown');
       document.getElementById('finish-status').classList.add('error');
       debug('err', `  /api/finish failed: ${r.status} ${JSON.stringify(data)}`);
@@ -763,6 +820,12 @@ async function finishInterview() {
     }
     const data = await r.json();
     debug('info', `  /api/finish OK | sections=${Object.keys(data.cv || {}).join(',')} | followup=${data.followup ? data.followup.id : 'none'}`);
+
+    // Step 3: formatting
+    setStep('step-format', 'active');
+    await new Promise(r => setTimeout(r, 200));
+    setStep('step-format', 'done');
+    document.getElementById('finish-spinner').style.display = 'none';
 
     if (data.followup) {
       // M3 thinks we need one more question. Show it as Q8 and let the user record.
@@ -774,10 +837,21 @@ async function finishInterview() {
       window.location.href = '/preview/' + SID;
     }
   } catch (e) {
+    document.getElementById('finish-spinner').style.display = 'none';
     document.getElementById('finish-status').textContent = 'Network error: ' + e.message;
     document.getElementById('finish-status').classList.add('error');
     debug('err', `  /api/finish exception: ${e.message}`);
   }
+}
+
+function setStep(id, state) {
+  // state: 'active' | 'done'
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('active', 'done');
+  el.classList.add(state);
+  const icon = el.querySelector('.step-icon');
+  if (icon) icon.textContent = state === 'done' ? '✓' : '◐';
 }
 
 function showFollowupQuestion(f) {
