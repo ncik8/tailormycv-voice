@@ -1,0 +1,74 @@
+{# RezMyCV shared nav partial — included on every public page except /print/* (which is chrome-free for PDF export) #}
+<nav class="site-nav">
+  <div class="nav-wrap">
+    <a class="nav-logo" href="https://rezmycv.com">Rezmycv</a>
+    <div class="nav-links">
+      <a href="https://rezmycv.com">Home</a>
+      <a href="https://rezmycv.com/cv/upload">Tailor Your CV</a>
+      <a href="/" class="active">Free Resume/CV builder</a>
+      <a href="https://rezmycv.com/blog">Blog</a>
+    </div>
+    <div class="nav-cta">
+      <a class="nav-signin" href="https://rezmycv.com/auth/login">Sign in</a>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .site-nav {
+    width: 100%;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .nav-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .nav-logo {
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex: 1;
+    justify-content: center;
+  }
+  .nav-links a {
+    font-size: 14px;
+    color: var(--text-2);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a.active { color: var(--text); font-weight: 500; }
+  .nav-cta { flex-shrink: 0; }
+  .nav-signin {
+    font-size: 14px;
+    color: var(--text-2);
+    text-decoration: none;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    transition: all 0.15s;
+  }
+  .nav-signin:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+  @media (max-width: 720px) {
+    .nav-links { display: none; }
+    .nav-wrap { padding: 14px 20px; }
+  }
+</style>
