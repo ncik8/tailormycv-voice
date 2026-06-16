@@ -9,14 +9,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  /* RezMyCV brand tokens — matched live to rezmycv.com on 2026-06-16 */
   :root {
-    --bg: #f4f2ec;
-    --bg-2: #ebe7df;
+    --bg: #f8f8f5;
+    --bg-2: #f0f0eb;
     --text: #0a0a0a;
-    --text-2: rgba(10,10,10,.7);
-    --text-3: rgba(10,10,10,.45);
+    --text-2: rgba(10,10,10,.65);
+    --text-3: rgba(10,10,10,.4);
     --accent: #0a0a0a;
-    --border: #e8e6e0;
+    --border: #e0e0db;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -43,31 +44,42 @@
     font-family: 'JetBrains Mono', monospace;
     margin-bottom: 20px;
   }
+  /* Match main rezmycv.com h1 exactly: clamp(40px, 7vw, 72px), weight 300 */
   h1 {
-    font-size: 64px;
-    line-height: 1.02;
-    font-weight: 500;
-    margin-bottom: 24px;
-    letter-spacing: -0.035em;
+    font-size: clamp(40px, 7vw, 72px);
+    line-height: 1.1;
+    font-weight: 300;
+    margin-bottom: 28px;
+    letter-spacing: -0.03em;
   }
-  h1 em { font-style: italic; font-weight: 400; color: var(--text-2); }
-  p.lead { font-size: 19px; line-height: 1.55; margin-bottom: 16px; color: var(--text); }
+  h1 em { font-style: italic; font-weight: 300; color: var(--text-2); }
+  /* Match main site lead: 18px, color var(--text-2), max-width 560px, line-height 1.7 */
+  p.lead {
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--text-2);
+    max-width: 560px;
+    margin: 0 0 32px;
+  }
   p.sub  { font-size: 15px; line-height: 1.5; color: var(--text-2); margin-bottom: 40px; max-width: 560px; }
+  /* Match main site .btn-primary: font-size 14px, padding 18px 48px */
   .start-btn {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     background: var(--accent);
     color: var(--bg);
-    padding: 18px 36px;
-    font-size: 16px;
+    padding: 18px 48px;
+    font-size: 14px;
     font-family: 'Inter', sans-serif;
     border: none;
     cursor: pointer;
     letter-spacing: 0.01em;
     text-decoration: none;
-    transition: background 0.15s;
+    transition: opacity 0.2s;
   }
-  .start-btn:hover { background: #2a2a2a; }
-  .start-btn .arrow { margin-left: 6px; transition: transform 0.15s; }
+  .start-btn:hover { opacity: 0.85; }
+  .start-btn .arrow { margin-left: 8px; transition: transform 0.15s; }
   .start-btn:hover .arrow { transform: translateX(2px); }
   .features {
     margin-top: 64px;

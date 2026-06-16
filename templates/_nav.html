@@ -1,74 +1,91 @@
-{# RezMyCV shared nav partial — included on every public page except /print/* (which is chrome-free for PDF export) #}
-<nav class="site-nav">
-  <div class="nav-wrap">
-    <a class="nav-logo" href="https://rezmycv.com">Rezmycv</a>
-    <div class="nav-links">
-      <a href="https://rezmycv.com">Home</a>
-      <a href="https://rezmycv.com/cv/upload">Tailor Your CV</a>
-      <a href="/" class="active">Free Resume/CV builder</a>
-      <a href="https://rezmycv.com/blog">Blog</a>
-    </div>
-    <div class="nav-cta">
-      <a class="nav-signin" href="https://rezmycv.com/auth/login">Sign in</a>
-    </div>
-  </div>
-</nav>
-
+<!--
+  RezMyCV brand-matched nav. Tokens pulled live from rezmycv.com on 2026-06-16.
+  Font weights, sizes, letter-spacing, color tokens — all match main site exactly.
+-->
 <style>
-  .site-nav {
-    width: 100%;
+  /* RezMyCV brand tokens (live rezmycv.com values, 2026-06-16) */
+  .rez-nav {
+    --bg: #f8f8f5;
+    --bg-2: #f0f0eb;
+    --text: #0a0a0a;
+    --text-2: rgba(10,10,10,.65);
+    --text-3: rgba(10,10,10,.4);
+    --accent: #0a0a0a;
+    --border: #e0e0db;
+  }
+  .rez-nav {
     background: var(--bg);
     border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; z-index: 50;
+    padding: 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   }
-  .nav-wrap {
+  .rez-nav .inner {
     max-width: 1100px;
     margin: 0 auto;
-    padding: 16px 24px;
+    padding: 0 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
   }
-  .nav-logo {
+  .rez-nav .logo {
     font-family: 'Inter', sans-serif;
-    font-size: 18px;
-    font-weight: 500;
+    font-size: 22px;
+    font-weight: 300;
     color: var(--text);
     text-decoration: none;
-    letter-spacing: -0.01em;
-    flex-shrink: 0;
+    letter-spacing: -0.02em;
+    line-height: 1;
   }
-  .nav-links {
+  .rez-nav .links {
     display: flex;
-    align-items: center;
-    gap: 28px;
+    gap: 32px;
     flex: 1;
     justify-content: center;
   }
-  .nav-links a {
-    font-size: 14px;
+  .rez-nav .links a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 400;
     color: var(--text-2);
     text-decoration: none;
-    transition: color 0.15s;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
   }
-  .nav-links a:hover { color: var(--text); }
-  .nav-links a.active { color: var(--text); font-weight: 500; }
-  .nav-cta { flex-shrink: 0; }
-  .nav-signin {
-    font-size: 14px;
-    color: var(--text-2);
+  .rez-nav .links a:hover { color: var(--text); }
+  .rez-nav .links a.active { color: var(--text); }
+  .rez-nav .cta {
+    background: var(--accent);
+    color: var(--bg) !important;
+    padding: 8px 18px;
+    border-radius: 4px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
     text-decoration: none;
-    padding: 8px 16px;
-    border: 1px solid var(--border);
-    transition: all 0.15s;
+    line-height: 1;
+    transition: opacity 0.2s;
   }
-  .nav-signin:hover {
-    color: var(--text);
-    border-color: var(--text);
-  }
+  .rez-nav .cta:hover { opacity: 0.85; }
+
+  /* Mobile: hide the center links, keep logo + CTA */
   @media (max-width: 720px) {
-    .nav-links { display: none; }
-    .nav-wrap { padding: 14px 20px; }
+    .rez-nav .links { display: none; }
   }
 </style>
+
+<nav class="rez-nav">
+  <div class="inner">
+    <a class="logo" href="https://rezmycv.com">Rezmycv</a>
+    <div class="links">
+      <a href="https://rezmycv.com">Home</a>
+      <a href="https://rezmycv.com/cv/upload">Tailor Your CV</a>
+      <a href="/" class="active">Free Resume/CV builder</a>
+      <a href="https://rezmycv.com/blog">Blog</a>
+    </div>
+    <a class="cta" href="https://rezmycv.com/auth/login">Sign in</a>
+  </div>
+</nav>
