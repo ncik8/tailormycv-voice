@@ -375,6 +375,12 @@
     {% endif %}
   </div>
 
+  {% if cv._extraction_fallback %}
+  <div class="enhance-cta" style="border-color: #d97706; background: rgba(217, 119, 6, 0.04);">
+    <p><strong>⚠️ Heads up:</strong> We had trouble turning your spoken answers into a structured CV — your words are all in the <em>summary</em> field below. Please edit, restructure, or paste in your real details before downloading.</p>
+  </div>
+  {% endif %}
+
   {% if can_enhance %}
   <div class="enhance-cta" id="enhance-cta">
     <p><strong>Want a stronger CV?</strong> I can add implied skills from what you said (like "mentoring" or "stakeholder management"), tighten your summary, and surface tools you may have forgotten. Takes ~10 seconds.</p>

@@ -28,9 +28,12 @@ def _get_model():
         log.info("Retrying faster-whisper load after backoff...")
     try:
         from faster_whisper import WhisperModel
-        # 'base' is ~140MB, fast on M-series. 'small' is ~460MB, better accuracy.
-        # 'medium' is ~1.5GB, best for noisy audio.
-        model_size = os.getenv("WHISPER_MODEL_SIZE", "base")
+        # Whisper model: 'base' (140MB, fast, poor with kids/noise),
+        # 'small' (466MB, much better — recommended for kids/accents),
+        # 'medium' (1.5GB, very good, slower first load)
+        # On a 64GB Mac, 'small' is the sweet spot — way better accuracy
+        # than base with a one-time 466MB download.
+        model_size = os.getenv("WHISPER_MODEL_SIZE", "small")
         _model = WhisperModel(model_size, device="cpu", compute_type="int8")
         _model_loaded = True
         log.info(f"Whisper model '{model_size}' loaded")

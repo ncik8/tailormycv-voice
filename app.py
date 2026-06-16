@@ -491,6 +491,42 @@ def edit_answer():
     })
 
 
+def _fallback_cv_from_transcript(transcript: list) -> dict:
+    """
+    Build a minimal CV from the raw transcript when M3 extraction fails.
+    Everything goes in the summary field as a single block — the user can
+    edit it freely. This is a "you spoke, here's your words, now go fix it"
+    safety net, not a real CV.
+    """
+    if not transcript:
+        return {}
+    answered = [t for t in transcript if t.get("a", "").strip()]
+    if not answered:
+        return {}
+
+    sections = []
+    for t in answered:
+        q = t.get("q", "").strip()
+        a = t.get("a", "").strip()
+        if not a:
+            continue
+        sections.append(f"**{q}**\n{a}")
+
+    return {
+        "personal": {"name": "", "location": "", "title": ""},
+        "summary": "⚠️ We had trouble turning your answers into a structured CV. Here's exactly what you said — please edit, restructure, or paste in your real details:\n\n" + "\n\n".join(sections),
+        "experience": [],
+        "skills": [],
+        "tools": [],
+        "education": [],
+        "certifications": [],
+        "languages": [],
+        "projects": [],
+        "interests": [],
+        "_extraction_fallback": True,  # flag for the UI to show a banner
+    }
+
+
 @app.route("/api/finish", methods=["POST"])
 def finish():
     """
@@ -532,8 +568,13 @@ def finish():
 
     dt_ms = int((datetime.now() - t0).total_seconds() * 1000)
     if not cv:
-        _dbg(sid, "cv_extract", f"  → NULL in {dt_ms}ms (check MINIMAX_API_KEY in .env)", level="ERROR")
-        return jsonify({"error": "CV extraction failed (check API key or M3 response)"}), 500
+        # M3 extraction failed. Instead of 500-ing, build a minimal fallback CV
+        # from the raw transcript so the user gets SOMETHING they can edit.
+        # This way a kid/garbled transcript still produces a working page.
+        _dbg(sid, "cv_extract", f"  → M3 returned NULL in {dt_ms}ms — building fallback CV from raw transcript", level="WARN")
+        cv = _fallback_cv_from_transcript(transcript)
+        if not cv:
+            return jsonify({"error": "CV extraction failed (M3 returned no parseable response) and transcript was empty"}), 500
 
     # Validate shape
     sections_present = [k for k in ["personal", "summary", "experience", "skills", "education", "projects"] if cv.get(k)]
