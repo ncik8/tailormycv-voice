@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+.venv/
+venv/
+recordings/
+exports/*.wav
+exports/*.webm
+exports/*.mp3
+exports/*.json
+static/audio/*.mp3
+static/audio/*.wav
+.DS_Store
+*.log
+.idea/
+.vscode/

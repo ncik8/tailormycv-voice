@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RezMyCV — Your CV is ready</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f8f5;
+    --bg-2: #f0f0eb;
+    --text: #0a0a0a;
+    --text-2: rgba(10,10,10,.65);
+    --text-3: rgba(10,10,10,.4);
+    --accent: #0a0a0a;
+    --border: #e0e0db;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 24px;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 240px 240px;
+    background-position: center center;
+  }
+  .container { max-width: 800px; margin: 0 auto; padding-top: 40px; }
+  .meta { font-size: 11px; color: var(--text-3); letter-spacing: 0.1em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; margin-bottom: 24px; }
+  h1 { font-size: 48px; line-height: 1.05; font-weight: 500; margin-bottom: 16px; letter-spacing: -0.03em; }
+  p.lead { color: var(--text-2); font-size: 16px; margin-bottom: 40px; }
+  .cv {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 48px;
+    margin-bottom: 32px;
+  }
+  .cv h2 {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-family: 'JetBrains Mono', monospace;
+    margin: 32px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cv h2:first-of-type { margin-top: 0; }
+  .cv .name { font-size: 28px; font-weight: 500; margin-bottom: 4px; letter-spacing: -0.01em; }
+  .cv .title-line { color: var(--text-2); font-size: 15px; margin-bottom: 4px; }
+  .cv .contact { color: var(--text-3); font-size: 13px; }
+  .cv .summary { font-size: 15px; line-height: 1.6; color: var(--text); margin-top: 16px; }
+  .exp-block { margin-bottom: 20px; }
+  .exp-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .exp-title { font-weight: 600; font-size: 15px; }
+  .exp-dates { color: var(--text-3); font-size: 13px; font-family: 'JetBrains Mono', monospace; }
+  .exp-company { color: var(--text-2); font-size: 14px; margin-bottom: 8px; }
+  .exp-highlights { list-style: none; padding-left: 0; }
+  .exp-highlights li {
+    position: relative;
+    padding-left: 16px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .exp-highlights li::before { content: "—"; position: absolute; left: 0; color: var(--text-3); }
+  .skills-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .skill {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+  .cta {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 32px;
+    text-align: center;
+  }
+  .cta p { color: var(--text-2); margin-bottom: 20px; font-size: 15px; }
+  .btn {
+    display: inline-block;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: none;
+    margin: 0 8px;
+  }
+  .btn:hover { background: var(--bg-2); }
+  .btn-primary { background: var(--accent); color: var(--bg); }
+  .btn-primary:hover { background: #2a2a2a; }
+  pre.raw { background: var(--bg-2); padding: 16px; font-size: 12px; overflow: auto; margin-top: 32px; }
+  .raw-toggle { font-size: 12px; color: var(--text-3); cursor: pointer; text-decoration: underline; font-family: 'JetBrains Mono', monospace; }
+
+  /* Source transcript panel */
+  .source-panel {
+    margin-top: 32px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+  .source-panel > summary {
+    padding: 16px 20px;
+    cursor: pointer;
+    list-style: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .source-panel > summary::-webkit-details-marker { display: none; }
+  .source-panel > summary::before { content: "▸ "; color: var(--text-3); }
+  .source-panel[open] > summary::before { content: "▾ "; }
+  .source-panel .panel-body { padding: 8px 20px 20px; }
+  .source-q {
+    border-top: 1px solid var(--border);
+    padding: 14px 0;
+  }
+  .source-q:first-child { border-top: 0; }
+  .source-q .qhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .source-q .qlabel {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .source-q .qtext {
+    font-size: 11px;
+    color: var(--text-3);
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+  .source-q .atext {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+  .source-q .atext.empty { color: var(--text-3); font-style: italic; }
+  .edited-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border: 1px solid #d97706;
+    color: #d97706;
+    background: rgba(217, 119, 6, 0.08);
+  }
+  .edited-badge.green {
+    border-color: #16a34a;
+    color: #16a34a;
+    background: rgba(22, 163, 74, 0.08);
+  }
+
+  .debug-panel {
+    margin-top: 32px;
+    background: #0a0a0a;
+    color: #00ff88;
+    font-family: "SF Mono", Menlo, Monaco, monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    border: 1px solid #0a0a0a;
+  }
+  .debug-panel summary {
+    padding: 10px 14px;
+    cursor: pointer;
+    color: #00d4ff;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: #151515;
+    list-style: none;
+  }
+  .debug-panel summary::-webkit-details-marker { display: none; }
+  .debug-panel summary::before { content: "▸ "; }
+  .debug-panel[open] summary::before { content: "▾ "; }
+  .debug-log {
+    padding: 12px 14px;
+    max-height: 240px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .debug-log .lvl-info { color: #00ff88; }
+  .debug-log .lvl-warn { color: #ffaa00; }
+  .debug-log .lvl-err  { color: #ff4444; }
+  .debug-log .lvl-meta { color: #888; }
+  .debug-log .ts { color: #555; }
+  .debug-section { color: #00d4ff; margin-top: 8px; font-weight: 600; }
+  .debug-section:first-child { margin-top: 0; }
+
+  /* Editable / removable preview items (enrichment-aware) */
+  .editable {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 4px 0;
+    transition: opacity 0.15s;
+  }
+  .editable:hover .editable-del { opacity: 1; }
+  .editable .editable-text {
+    flex: 1;
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 2px 6px;
+    font: inherit;
+    color: inherit;
+    line-height: 1.5;
+    resize: vertical;
+    min-height: 1.5em;
+    outline: none;
+  }
+  .editable .editable-text:hover { border-color: var(--border); }
+  .editable .editable-text:focus { border-color: var(--accent); background: var(--bg); }
+  .editable .editable-text.saving { border-color: #d97706; background: rgba(217, 119, 6, 0.04); }
+  .editable .editable-text.saved { border-color: #16a34a; background: rgba(22, 163, 74, 0.04); }
+  .editable .editable-del {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-3);
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    opacity: 0.3;
+    transition: all 0.15s;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .editable .editable-del:hover {
+    opacity: 1;
+    border-color: #dc2626;
+    color: #dc2626;
+  }
+  .skill.editable { display: inline-flex; padding: 0; }
+  .skill .editable-text { padding: 4px 12px; }
+  .skill .editable-del { margin: 4px 4px 4px 0; padding: 2px 6px; }
+
+  /* Enhance-my-CV button */
+  .enhance-cta {
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    padding: 28px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .enhance-cta p { color: var(--text-2); margin-bottom: 16px; font-size: 14px; line-height: 1.5; }
+  .enhance-cta .btn { background: var(--accent); color: var(--bg); }
+  .enhance-cta .btn:disabled { opacity: 0.5; cursor: wait; }
+  .enhance-status { font-size: 12px; color: var(--text-3); margin-top: 10px; font-family: 'JetBrains Mono', monospace; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="meta">rezmycv.com / build / talk / preview</div>
+  <h1>Your CV is ready.</h1>
+  <p class="lead">{{ cta }}</p>
+
+  <div class="cv">
+    <div class="editable name" data-kind="name" data-original="{{ cv.personal.name or '' }}">
+      <textarea class="editable-text" rows="1" onblur="editName(this)" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();this.blur();}" placeholder="Your Name">{{ cv.personal.name or '' }}</textarea>
+    </div>
+    {% if cv.personal.title %}<div class="title-line">{{ cv.personal.title }}</div>{% endif %}
+    <div class="contact">
+      {% if cv.personal.location %}{{ cv.personal.location }}{% endif %}
+      {% if cv.personal.email %} · {{ cv.personal.email }}{% endif %}
+      {% if cv.personal.phone %} · {{ cv.personal.phone }}{% endif %}
+      {% if cv.personal.linkedin %} · <a href="{{ cv.personal.linkedin }}">{{ cv.personal.linkedin }}</a>{% endif %}
+    </div>
+
+    {% if cv.summary %}
+    <h2>Summary</h2>
+    <div class="summary">{{ cv.summary }}</div>
+    {% endif %}
+
+    {% if cv.experience and cv.experience|length > 0 %}
+    <h2>Experience</h2>
+    {% for exp in cv.experience %}
+    <div class="exp-block">
+      <div class="exp-head">
+        <div class="exp-title">{{ exp.title or 'Role' }}{% if exp.company %} — {{ exp.company }}{% endif %}</div>
+        <div class="exp-dates">{{ exp.start or '' }}{% if exp.end %} – {{ exp.end }}{% endif %}</div>
+      </div>
+      {% if exp.context %}<div class="exp-company">{{ exp.context }}</div>{% endif %}
+      {% if exp.highlights and exp.highlights|length > 0 %}
+      <ul class="exp-highlights">
+        {% for h in exp.highlights %}
+        <li>
+          <div class="editable" data-kind="bullet" data-exp-index="{{ loop.index0 }}" data-original="{{ h }}">
+            <textarea class="editable-text" rows="1" onblur="editBullet(this, {{ loop.index0 }}, {{ h|tojson }})" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();this.blur();}">{{ h }}</textarea>
+            <button class="editable-del" onclick="removeBullet(this, {{ loop.index0 }}, {{ h|tojson }})" title="Remove this bullet">×</button>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if cv.skills and cv.skills|length > 0 %}
+    <h2>Skills</h2>
+    <div class="skills-list">
+      {% for s in cv.skills %}
+      <div class="skill editable" data-kind="skill" data-original="{{ s }}">
+        <textarea class="editable-text" rows="1" onblur="editSkill(this, {{ s|tojson }})" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();this.blur();}">{{ s }}</textarea>
+        <button class="editable-del" onclick="removeSkill(this, {{ s|tojson }})" title="Remove this skill">×</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if cv.tools and cv.tools|length > 0 %}
+    <h2>Tools & Technologies</h2>
+    <div class="skills-list">
+      {% for s in cv.tools %}<div class="skill">{{ s }}</div>{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if cv.education and cv.education|length > 0 %}
+    <h2>Education</h2>
+    {% for ed in cv.education %}
+    <div class="exp-block">
+      <div class="exp-head">
+        <div class="exp-title">{{ ed.degree or 'Degree' }}{% if ed.school %} — {{ ed.school }}{% endif %}</div>
+        <div class="exp-dates">{{ ed.year or '' }}</div>
+      </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if cv.certifications and cv.certifications|length > 0 %}
+    <h2>Certifications</h2>
+    <ul class="exp-highlights">
+      {% for c in cv.certifications %}<li>{{ c }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if cv.languages and cv.languages|length > 0 %}
+    <h2>Languages</h2>
+    <div class="contact">{{ cv.languages|join(' · ') }}</div>
+    {% endif %}
+
+    {% if cv.projects and cv.projects|length > 0 %}
+    <h2>Projects</h2>
+    {% for p in cv.projects %}
+    <div class="exp-block">
+      <div class="exp-title">{{ p.name }}</div>
+      {% if p.description %}<div class="exp-company">{{ p.description }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+  </div>
+
+  {% if can_enhance %}
+  <div class="enhance-cta" id="enhance-cta">
+    <p><strong>Want a stronger CV?</strong> I can add implied skills from what you said (like "mentoring" or "stakeholder management"), tighten your summary, and surface tools you may have forgotten. Takes ~10 seconds.</p>
+    <button class="btn" id="enhance-btn" onclick="enhanceMyCv()">Enhance my CV</button>
+    <div class="enhance-status" id="enhance-status"></div>
+  </div>
+  {% endif %}
+
+  <div class="cta">
+    <p><strong>Next step:</strong> save this to your RezMyCV account and tailor it to a specific job, or just download as PDF.</p>
+    <a class="btn btn-primary" href="#" onclick="alert('Save-to-RezMyCV flow — coming next build. For now, use the PDF below.'); return false;">Save to RezMyCV</a>
+    <a class="btn" href="#" onclick="downloadPdf(); return false;">Download PDF</a>
+  </div>
+
+  <details class="source-panel" id="source-panel" open>
+    <summary>
+      <span>Source transcript ({{ transcript|length }} questions{% if edited_count > 0 %} · {{ edited_count }} edited{% endif %})</span>
+      <span class="edited-badge" style="border-color: var(--text-3); color: var(--text-3);">click to {{ 'hide' if edited_count > 0 else 'expand' }}</span>
+    </summary>
+    <div class="panel-body">
+      {% for q in questions %}
+        {% set entry = transcript[loop.index0] if loop.index0 < transcript|length else None %}
+        <div class="source-q">
+          <div class="qhead">
+            <span class="qlabel">Q{{ loop.index }} — {{ q.section }}</span>
+            {% if entry and entry.manually_edited %}
+              <span class="edited-badge" title="You manually edited this answer after STT">✎ edited</span>
+            {% endif %}
+          </div>
+          <div class="qtext">{{ q.question }}</div>
+          <div class="atext{% if not entry or not entry.a %} empty{% endif %}">
+            {% if entry and entry.a %}
+              {{ entry.a }}
+            {% else %}
+              (no answer recorded)
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </details>
+
+  <details class="debug-panel" id="debug-panel">
+    <summary>CV extraction debug</summary>
+    <div class="debug-log" id="debug-log"></div>
+  </details>
+
+  <details>
+    <summary class="raw-toggle">View raw JSON</summary>
+    <pre class="raw">{{ cv|tojson(indent=2) }}</pre>
+  </details>
+</div>
+
+<script>
+// Build a debug view from the CV JSON: show what's present, what's missing, counts
+const cv = {{ cv|tojson }};
+const log = document.getElementById('debug-log');
+
+function line(level, msg) {
+  const ts = new Date().toTimeString().slice(0, 8);
+  const div = document.createElement('div');
+  div.innerHTML = `<span class="ts">${ts}</span> <span class="lvl-${level}">${msg}</span>`;
+  log.appendChild(div);
+}
+function section(label) {
+  const div = document.createElement('div');
+  div.className = 'debug-section';
+  div.textContent = label;
+  log.appendChild(div);
+}
+
+line('meta', 'preview loaded | session=' + window.location.pathname.split('/').pop());
+line('meta', 'extraction succeeded — review fields below');
+
+section('Personal');
+const p = cv.personal || {};
+['name','title','location','email','phone','linkedin','github','website'].forEach(k => {
+  line(p[k] ? 'info' : 'warn', `  personal.${k}: ${p[k] || '(missing)'}`);
+});
+
+section('Summary');
+line(cv.summary ? 'info' : 'warn', `  summary: ${cv.summary ? cv.summary.length + ' chars' : '(missing)'}`);
+
+section('Experience');
+const exp = cv.experience || [];
+line(exp.length ? 'info' : 'warn', `  count: ${exp.length} role(s)`);
+exp.forEach((e, i) => {
+  const hl = (e.highlights || []).length;
+  const ctx = e.context ? '✓' : '✗';
+  line(hl > 0 ? 'info' : 'warn', `  [${i}] ${e.title || '?'} @ ${e.company || '?'} (${e.start || '?'}–${e.end || '?'}) | ${hl} highlights | context:${ctx}`);
+});
+
+section('Skills & Tools');
+line('info', `  skills: ${(cv.skills||[]).length} | tools: ${(cv.tools||[]).length}`);
+
+section('Education & Certs');
+line('info', `  education: ${(cv.education||[]).length} | certifications: ${(cv.certifications||[]).length}`);
+
+section('Extras');
+line('info', `  projects: ${(cv.projects||[]).length} | languages: ${(cv.languages||[]).length} | interests: ${(cv.interests||[]).length}`);
+
+// === Editable skills + bullets (enrichment-aware) ===
+const SID = {{ sid|tojson }};
+
+async function editSkill(textarea, oldVal) {
+  const newVal = textarea.value.trim();
+  if (newVal === oldVal.trim()) return; // no change
+  if (!newVal) {
+    // Empty after edit = treat as removal
+    textarea.value = oldVal;
+    return;
+  }
+  textarea.classList.add('saving');
+  try {
+    const r = await fetch('/api/cv/edit-skill', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({sid: SID, old: oldVal, new: newVal}),
+    });
+    if (!r.ok) {
+      console.error('edit-skill failed', await r.text());
+      textarea.classList.add('saved');
+      setTimeout(() => textarea.classList.remove('saved'), 1000);
+      return;
+    }
+    textarea.classList.remove('saving');
+    textarea.classList.add('saved');
+    setTimeout(() => textarea.classList.remove('saved'), 1500);
+  } catch (e) {
+    console.error(e);
+    textarea.classList.remove('saving');
+  }
+}
+
+async function removeSkill(btn, skill) {
+  if (!confirm(`Remove "${skill}" from your CV?`)) return;
+  const wrap = btn.closest('.editable');
+  wrap.style.opacity = '0.3';
+  try {
+    const r = await fetch('/api/cv/remove-skill', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({sid: SID, skill}),
+    });
+    if (!r.ok) {
+      console.error('remove-skill failed', await r.text());
+      wrap.style.opacity = '1';
+      return;
+    }
+    wrap.remove();
+  } catch (e) {
+    console.error(e);
+    wrap.style.opacity = '1';
+  }
+}
+
+async function editBullet(textarea, expIndex, oldVal) {
+  const newVal = textarea.value.trim();
+  if (newVal === oldVal.trim()) return;
+  if (!newVal) {
+    textarea.value = oldVal;
+    return;
+  }
+  textarea.classList.add('saving');
+  try {
+    const r = await fetch('/api/cv/edit-bullet', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({sid: SID, exp_index: expIndex, old: oldVal, new: newVal}),
+    });
+    if (!r.ok) {
+      console.error('edit-bullet failed', await r.text());
+      return;
+    }
+    textarea.classList.remove('saving');
+    textarea.classList.add('saved');
+    setTimeout(() => textarea.classList.remove('saved'), 1500);
+  } catch (e) {
+    console.error(e);
+    textarea.classList.remove('saving');
+  }
+}
+
+async function removeBullet(btn, expIndex, bullet) {
+  if (!confirm(`Remove this bullet? "${bullet.slice(0, 60)}..."`)) return;
+  const wrap = btn.closest('li');
+  wrap.style.opacity = '0.3';
+  try {
+    const r = await fetch('/api/cv/remove-bullet', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({sid: SID, exp_index: expIndex, bullet}),
+    });
+    if (!r.ok) {
+      console.error('remove-bullet failed', await r.text());
+      wrap.style.opacity = '1';
+      return;
+    }
+    wrap.remove();
+  } catch (e) {
+    console.error(e);
+    wrap.style.opacity = '1';
+  }
+}
+
+// === Editable name field (so users can fix a missing/wrong name before download) ===
+async function editName(textarea) {
+  const newVal = textarea.value.trim();
+  const oldVal = textarea.closest('.editable').dataset.original || '';
+  if (newVal === oldVal.trim()) return; // no change
+  if (!newVal) {
+    // Empty after edit = revert
+    textarea.value = oldVal;
+    return;
+  }
+  textarea.classList.add('saving');
+  try {
+    const r = await fetch('/api/cv/edit-name', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({sid: SID, name: newVal}),
+    });
+    if (!r.ok) {
+      console.error('edit-name failed', await r.text());
+      textarea.classList.remove('saving');
+      return;
+    }
+    textarea.closest('.editable').dataset.original = newVal;
+    textarea.classList.remove('saving');
+    textarea.classList.add('saved');
+    setTimeout(() => textarea.classList.remove('saved'), 1500);
+  } catch (e) {
+    console.error(e);
+    textarea.classList.remove('saving');
+  }
+}
+
+// === Download PDF — opens print view in a new tab, which auto-triggers print dialog ===
+function downloadPdf() {
+  window.open('/print/' + SID, '_blank');
+}
+
+// === Enhance my CV button ===
+async function enhanceMyCv() {
+  const btn = document.getElementById('enhance-btn');
+  const status = document.getElementById('enhance-status');
+  btn.disabled = true;
+  btn.textContent = 'Enhancing…';
+  status.textContent = 'Calling M3 to surface implied skills and tighten your CV…';
+  try {
+    const r = await fetch('/api/enrich', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({sid: SID}),
+    });
+    if (!r.ok) {
+      const err = await r.json().catch(() => ({}));
+      status.textContent = '✗ ' + (err.error || 'Enhancement failed');
+      btn.disabled = false;
+      btn.textContent = 'Enhance my CV';
+      return;
+    }
+    status.textContent = '✓ Done. Reloading…';
+    setTimeout(() => window.location.reload(), 800);
+  } catch (e) {
+    console.error(e);
+    status.textContent = '✗ Network error: ' + e.message;
+    btn.disabled = false;
+    btn.textContent = 'Enhance my CV';
+  }
+}
+
+// Auto-resize textareas to fit content
+document.querySelectorAll('.editable-text').forEach(ta => {
+  ta.style.height = 'auto';
+  ta.style.height = (ta.scrollHeight) + 'px';
+  ta.addEventListener('input', () => {
+    ta.style.height = 'auto';
+    ta.style.height = (ta.scrollHeight) + 'px';
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RezMyCV — Talk through your CV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f8f5;
+    --bg-2: #f0f0eb;
+    --text: #0a0a0a;
+    --text-2: rgba(10,10,10,.65);
+    --text-3: rgba(10,10,10,.4);
+    --accent: #0a0a0a;
+    --border: #e0e0db;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 240px 240px;
+    background-position: center center;
+    padding: 24px;
+  }
+  .container { max-width: 720px; margin: 0 auto; padding-top: 40px; }
+  .meta { font-size: 11px; color: var(--text-3); letter-spacing: 0.1em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; margin-bottom: 24px; }
+  .progress { display: flex; gap: 6px; margin-bottom: 40px; }
+  .dot { flex: 1; height: 2px; background: var(--border); transition: background 0.2s; }
+  .dot.active { background: var(--accent); }
+  .dot.done { background: var(--text-3); }
+
+  .question-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 40px;
+    margin-bottom: 32px;
+    min-height: 200px;
+  }
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 16px;
+  }
+  .question-text {
+    font-size: 22px;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .question-hint {
+    margin-top: 20px;
+    padding: 12px 16px;
+    background: var(--bg-2);
+    border-left: 3px solid var(--text-3);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-2);
+    font-style: italic;
+  }
+
+  .audio-controls { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .mic-btn {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--accent); color: var(--bg); border: none;
+    font-size: 24px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .mic-btn:hover { transform: scale(1.05); }
+  .mic-btn.recording { background: #dc2626; animation: pulse 1.5s infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+    50% { box-shadow: 0 0 0 16px rgba(220, 38, 38, 0); }
+  }
+  .mic-btn:disabled, .mic-btn.hidden { background: var(--border); color: var(--text-3); cursor: not-allowed; display: none; }
+  .pause-btn {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: transparent; color: var(--text); border: 1px solid var(--border);
+    font-size: 18px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pause-btn:hover { background: var(--bg-2); }
+  .pause-btn.hidden { display: none; }
+  .status { color: var(--text-2); font-size: 14px; }
+  .status.error { color: #dc2626; }
+
+  .transcript-box {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    min-height: 50px;
+    display: none;
+  }
+  .transcript-box.show { display: block; }
+  .transcript-box .label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .transcript-box .label .hint {
+    text-transform: none;
+    letter-spacing: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: var(--text-3);
+  }
+  .transcript-edit {
+    width: 100%;
+    min-height: 80px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    outline: none;
+  }
+  .transcript-edit:focus { border-color: var(--text); }
+  .transcript-edit.dirty { border-color: #d97706; }
+  .transcript-edit.saved { border-color: #16a34a; }
+  .transcript-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .transcript-actions .save-btn {
+    background: var(--text);
+    color: var(--bg);
+    border: 1px solid var(--text);
+    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+  }
+  .transcript-actions .save-btn:disabled {
+    background: var(--bg-2);
+    color: var(--text-3);
+    border-color: var(--border);
+    cursor: not-allowed;
+  }
+  .transcript-actions .save-btn:not(:disabled):hover { opacity: 0.85; }
+  .transcript-actions .status-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+  .transcript-actions .status-text.saved { color: #16a34a; }
+  .transcript-actions .status-text.dirty { color: #d97706; }
+
+
+  .nav { display: flex; gap: 8px; margin-top: 32px; }
+  .btn {
+    padding: 10px 20px; font-size: 14px; font-family: 'Inter', sans-serif;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn:hover { background: var(--bg-2); }
+  .btn-primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .btn-primary:hover { background: #2a2a2a; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .finish-card { text-align: center; padding: 60px 40px; }
+  .finish-card h2 { font-size: 28px; font-weight: 500; margin-bottom: 16px; letter-spacing: -0.01em; }
+  .finish-card p { color: var(--text-2); margin-bottom: 32px; }
+
+  .debug-panel {
+    margin-top: 32px;
+    background: #0a0a0a;
+    color: #00ff88;
+    font-family: "SF Mono", Menlo, Monaco, monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    border: 1px solid #0a0a0a;
+  }
+  .debug-panel summary {
+    padding: 10px 14px;
+    cursor: pointer;
+    color: #00d4ff;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: #151515;
+    list-style: none;
+    font-family: "SF Mono", Menlo, monospace;
+  }
+  .debug-panel summary::-webkit-details-marker { display: none; }
+  .debug-panel summary::before { content: "▸ "; }
+  .debug-panel[open] summary::before { content: "▾ "; }
+  .debug-log {
+    padding: 12px 14px;
+    max-height: 240px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .debug-log .lvl-info { color: #00ff88; }
+  .debug-log .lvl-warn { color: #ffaa00; }
+  .debug-log .lvl-err  { color: #ff4444; }
+  .debug-log .lvl-meta { color: #888; }
+  .debug-log .ts { color: #555; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="meta">rezmycv.com / build / talk</div>
+
+  <div class="progress" id="progress"></div>
+
+  <div id="interview-area">
+    <div class="question-card">
+      <div class="section-label" id="section-label">Starting</div>
+      <div class="question-text" id="question-text">{{ greeting }}</div>
+      <div id="question-hint" class="question-hint" style="display: none;"></div>
+    </div>
+
+    <div class="audio-controls">
+      <button class="mic-btn hidden" id="mic-btn" title="Click to record your answer">●</button>
+      <button class="pause-btn hidden" id="pause-btn" title="Pause / resume voice">⏸</button>
+      <div class="status" id="status">Listen, then click the mic to answer</div>
+    </div>
+
+    <div class="transcript-box" id="transcript-box">
+      <div class="label">
+        <span>Your answer (transcribed)</span>
+        <span class="hint" id="edit-hint">edit me if STT got it wrong</span>
+      </div>
+      <textarea class="transcript-edit" id="transcript-text" rows="3" spellcheck="true"></textarea>
+      <div class="transcript-actions">
+        <button class="save-btn" id="save-edit-btn" disabled>Save edit</button>
+        <button class="save-btn" id="undo-edit-btn" disabled style="background: var(--bg-2); color: var(--text); border-color: var(--border);">↶ Undo edits</button>
+        <span class="status-text" id="edit-status">— saved</span>
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="btn" id="replay-btn">↻ Replay</button>
+      <button class="btn" id="addmore-btn" style="display: none;">+ Add more</button>
+      <button class="btn btn-primary" id="next-btn" disabled>Next →</button>
+    </div>
+  </div>
+
+  <div id="finish-area" style="display: none;">
+    <div class="question-card finish-card">
+      <h2>That's it — seven questions, done.</h2>
+      <p>Give me a few seconds to extract your CV…</p>
+      <div id="finish-status" class="status"></div>
+    </div>
+  </div>
+
+  <details class="debug-panel" id="debug-panel">
+    <summary>Debug log</summary>
+    <div class="debug-log" id="debug-log"></div>
+  </details>
+</div>
+
+<script>
+const SID = {{ sid|tojson }};
+const TOTAL_QUESTIONS = {{ questions|length }};
+const QUESTIONS = {{ questions|tojson }};
+
+let currentIdx = -1;
+let mediaRecorder = null;
+let audioChunks = [];
+let isRecording = false;
+let appendMode = false;  // true when this recording should append to existing answer
+let hasAnswerForCurrentQ = false;  // tracks if user already has a transcript for current Q
+let currentUtterance = null;  // SpeechSynthesisUtterance if Web Speech, or null
+let currentAudio = null;        // HTMLAudioElement if backend TTS, or null
+let isPaused = false;
+
+// === Debug log ===
+const debugEl = document.getElementById('debug-log');
+function debug(level, msg) {
+  const ts = new Date().toTimeString().slice(0, 8);
+  const line = document.createElement('div');
+  line.innerHTML = `<span class="ts">${ts}</span> <span class="lvl-${level}">${msg}</span>`;
+  debugEl.appendChild(line);
+  debugEl.scrollTop = debugEl.scrollHeight;
+  const tag = { info: 'log', warn: 'warn', err: 'error', meta: 'log' }[level] || 'log';
+  console[tag](`[talk ${ts}]`, msg);
+}
+debug('meta', `session=${SID} | browser=${navigator.userAgent.match(/Chrome|Safari|Firefox/)?.[0] || '?'}`);
+
+// === Progress ===
+const progressEl = document.getElementById('progress');
+for (let i = 0; i < TOTAL_QUESTIONS; i++) {
+  const d = document.createElement('div');
+  d.className = 'dot';
+  progressEl.appendChild(d);
+}
+function updateProgress() {
+  Array.from(progressEl.children).forEach((d, i) => {
+    d.classList.remove('active', 'done');
+    if (i < currentIdx) d.classList.add('done');
+    else if (i === currentIdx) d.classList.add('active');
+  });
+}
+
+// === Audio: backend TTS (if available) + Web Speech fallback ===
+function playAudio(text) {
+  return new Promise((resolve) => {
+    // Try backend TTS first (cached MP3 from /api/question/<n>.audio_url)
+    // For now we use the audio_url hint from the API response, which points to
+    // either a cached MP3 (when MiniMax works) or null (falls back to Web Speech).
+    const hintAudioUrl = (arguments[1] || null);
+    if (hintAudioUrl) {
+      currentAudio = new Audio(hintAudioUrl);
+      currentAudio.onended = () => { currentAudio = null; updatePauseButton(); resolve(); };
+      currentAudio.onerror = () => { currentAudio = null; fallbackToWebSpeech(text, resolve); };
+      currentAudio.play().then(() => { updatePauseButton(); }).catch(() => fallbackToWebSpeech(text, resolve));
+    } else {
+      fallbackToWebSpeech(text, resolve);
+    }
+  });
+}
+
+function fallbackToWebSpeech(text, resolve) {
+  debug('info', `TTS (Web Speech): "${text.slice(0, 60)}..."`);
+  if (!('speechSynthesis' in window)) {
+    debug('warn', 'speechSynthesis not available');
+    resolve();
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.95; u.pitch = 1.0; u.volume = 1.0;
+    const voices = window.speechSynthesis.getVoices();
+    const enVoice = voices.find(v => v.lang.startsWith('en') && v.localService) ||
+                    voices.find(v => v.lang.startsWith('en'));
+    if (enVoice) {
+      u.voice = enVoice;
+      debug('meta', `  voice: ${enVoice.name} (${enVoice.lang})`);
+    } else {
+      debug('warn', '  no English voice — using default');
+    }
+    u.onstart = () => { currentUtterance = u; updatePauseButton(); };
+    u.onend = () => { currentUtterance = null; updatePauseButton(); debug('meta', '  TTS ended'); resolve(); };
+    u.onerror = (e) => { currentUtterance = null; updatePauseButton(); debug('err', `  TTS error: ${e.error || 'unknown'}`); resolve(); };
+    window.speechSynthesis.speak(u);
+  } catch (e) {
+    debug('err', `  TTS exception: ${e.message}`);
+    resolve();
+  }
+}
+
+function pauseAudio() {
+  if (currentAudio && !currentAudio.paused) {
+    currentAudio.pause();
+    isPaused = true;
+    debug('meta', '  audio paused');
+  } else if (currentUtterance) {
+    window.speechSynthesis.pause();
+    isPaused = true;
+    debug('meta', '  speech paused');
+  }
+  updatePauseButton();
+}
+
+function resumeAudio() {
+  if (currentAudio && currentAudio.paused) {
+    currentAudio.play();
+    isPaused = false;
+    debug('meta', '  audio resumed');
+  } else if (currentUtterance) {
+    window.speechSynthesis.resume();
+    isPaused = false;
+    debug('meta', '  speech resumed');
+  }
+  updatePauseButton();
+}
+
+function stopAudio() {
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  if (currentUtterance) { window.speechSynthesis.cancel(); currentUtterance = null; }
+  isPaused = false;
+  updatePauseButton();
+}
+
+function updatePauseButton() {
+  const btn = document.getElementById('pause-btn');
+  const playing = (currentAudio && !currentAudio.paused) || (currentUtterance && !isPaused);
+  if (playing) {
+    btn.classList.remove('hidden');
+    btn.textContent = '⏸';
+    btn.title = 'Pause voice';
+  } else if ((currentAudio && currentAudio.paused) || isPaused) {
+    btn.classList.remove('hidden');
+    btn.textContent = '▶';
+    btn.title = 'Resume voice';
+  } else {
+    btn.classList.add('hidden');
+  }
+}
+
+document.getElementById('pause-btn').addEventListener('click', () => {
+  if (isPaused) resumeAudio();
+  else pauseAudio();
+});
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+// === UI state per page ===
+function setInterviewState() {
+  // Mic button visible only on Q1..Q7, not on greeting (-1)
+  const micBtn = document.getElementById('mic-btn');
+  const onGreeting = (currentIdx === -1);
+  if (onGreeting) {
+    micBtn.classList.add('hidden');
+  } else {
+    micBtn.classList.remove('hidden');
+  }
+}
+
+// === Fetch + display question ===
+async function loadQuestion(idx) {
+  if (idx >= TOTAL_QUESTIONS) { await finishInterview(); return; }
+  // Stop any current audio when loading a new question
+  stopAudio();
+  currentIdx = idx;
+  updateProgress();
+  setInterviewState();
+  document.getElementById('next-btn').disabled = true;
+
+  const t0 = Date.now();
+  const res = await fetch(`/api/question/${idx}`);
+  const data = await res.json();
+  debug('info', `Q${idx + 1} (${data.id}) loaded in ${Date.now() - t0}ms`);
+  document.getElementById('section-label').textContent = `Question ${idx + 1} of ${TOTAL_QUESTIONS} — ${data.section}`;
+  document.getElementById('question-text').textContent = data.text;
+
+  const hintEl = document.getElementById('question-hint');
+  if (data.hint) { hintEl.textContent = data.hint; hintEl.style.display = 'block'; }
+  else { hintEl.style.display = 'none'; }
+
+  document.getElementById('status').textContent = 'Listen, then click the mic to answer';
+  document.getElementById('transcript-box').classList.remove('show');
+  const ta = document.getElementById('transcript-text');
+  ta.value = '';
+  ta.classList.remove('dirty', 'saved');
+  document.getElementById('save-edit-btn').disabled = true;
+  document.getElementById('undo-edit-btn').disabled = true;
+  document.getElementById('edit-status').textContent = '— saved';
+  document.getElementById('edit-status').className = 'status-text';
+  lastSavedValue = '';
+  serverBaseline = '';
+  document.getElementById('mic-btn').disabled = false;
+  hasAnswerForCurrentQ = false;
+  showAddMoreButton();
+
+  await playAudio(data.text, data.audio_url);
+}
+
+// === Greeting ===
+async function playGreeting() {
+  setInterviewState();  // ensure mic is hidden on greeting
+  const res = await fetch('/api/greeting');
+  const data = await res.json();
+  await playAudio(data.text, data.audio_url);
+  await loadQuestion(0);
+}
+
+// === Recording ===
+document.getElementById('mic-btn').addEventListener('click', async () => {
+  if (isRecording) { stopRecording(); return; }
+  await startRecording();
+});
+
+async function startRecording() {
+  debug('info', `Q${currentIdx + 1}: starting recording`);
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    debug('meta', '  got media stream');
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+    mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const dur = Date.now() - recordingStartedAt;
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      debug('info', `  recording stopped — ${audioChunks.length} chunks, ${(blob.size/1024).toFixed(1)} KB, ${dur}ms`);
+      uploadAnswer(blob);
+    };
+    mediaRecorder.start();
+    recordingStartedAt = Date.now();
+    isRecording = true;
+    document.getElementById('mic-btn').classList.add('recording');
+    document.getElementById('status').textContent = 'Recording… click mic again when done';
+  } catch (e) {
+    debug('err', `  mic access failed: ${e.name} — ${e.message}`);
+    document.getElementById('status').textContent = 'Microphone access denied. Allow mic in browser settings.';
+    document.getElementById('status').classList.add('error');
+  }
+}
+
+let recordingStartedAt = 0;
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  isRecording = false;
+  document.getElementById('mic-btn').classList.remove('recording');
+  document.getElementById('status').textContent = 'Transcribing…';
+}
+
+async function uploadAnswer(blob) {
+  const t0 = Date.now();
+  const form = new FormData();
+  form.append('audio', blob, 'answer.webm');
+  form.append('sid', SID);
+  // If we're on the followup (currentIdx >= TOTAL_QUESTIONS), use the followup id
+  if (pendingFollowup && currentIdx >= TOTAL_QUESTIONS) {
+    form.append('index', 'followup:' + pendingFollowup.id);
+  } else {
+    form.append('index', currentIdx);
+  }
+  form.append('append', appendMode ? 'true' : 'false');
+  debug('info', `  POST /api/answer (${(blob.size/1024).toFixed(1)} KB) | mode=${appendMode ? 'append' : 'replace'}`);
+  appendMode = false;  // reset for next time
+  try {
+    const r = await fetch('/api/answer', { method: 'POST', body: form });
+    const dt = Date.now() - t0;
+    debug('meta', `  response ${r.status} in ${dt}ms`);
+    const data = await r.json();
+    debug('meta', `  body: ${JSON.stringify(data).slice(0, 200)}`);
+    if (data.transcript) {
+      // Use the full combined transcript (in append mode this is old + new)
+      const fullText = data.total_transcript || data.transcript;
+      const ta = document.getElementById('transcript-text');
+      ta.value = fullText;
+      ta.classList.remove('dirty');
+      ta.classList.add('saved');
+      lastSavedValue = fullText;
+      // Track what the server has right now — that's the undo target
+      // On first record: fullText IS the raw STT, set baseline
+      // On append: fullText includes previous saved chunks + new STT
+      //   → we want undo to revert TO the previous saved state (i.e., just
+      //     the new STT chunk that just got appended disappears)
+      // We capture it now so user can undo back to "what was there before this
+      // new chunk arrived" — but since the new chunk is auto-saved, undoing
+      // is really about reverting manual edits to the combined text.
+      serverBaseline = fullText;
+      document.getElementById('transcript-box').classList.add('show');
+      hasAnswerForCurrentQ = true;
+      showAddMoreButton();
+      // Reset save button: only enable when user actually edits
+      document.getElementById('save-edit-btn').disabled = true;
+      document.getElementById('edit-status').textContent = '— transcribed';
+      document.getElementById('edit-status').className = 'status-text';
+      const wasAppend = data.action === 'appended';
+      document.getElementById('status').textContent = wasAppend
+        ? 'Added. Edit if needed, then Save. Or click + Add more / Next.'
+        : 'Got it. Edit if needed, then Save. Or click + Add more / Next.';
+      debug('info', `  STT OK (${data.action}): "${data.transcript.slice(0, 80)}..." | total ${fullText.length} chars`);
+    } else if (data.transcribed === false) {
+      document.getElementById('status').textContent = 'STT returned null (audio too quiet/short?). Click + Add more to try again or Next to skip.';
+      document.getElementById('status').classList.add('error');
+      debug('warn', '  STT returned null — audio may be silent or too short');
+    } else {
+      document.getElementById('status').textContent = 'Could not transcribe. Try again or Next to skip.';
+      document.getElementById('status').classList.add('error');
+      debug('err', `  unexpected response: ${JSON.stringify(data)}`);
+    }
+    document.getElementById('next-btn').disabled = false;
+  } catch (e) {
+    debug('err', `  upload exception: ${e.message}`);
+    document.getElementById('status').textContent = 'Upload failed. Check your connection.';
+    document.getElementById('status').classList.add('error');
+    document.getElementById('next-btn').disabled = false;
+  }
+}
+
+function showAddMoreButton() {
+  const btn = document.getElementById('addmore-btn');
+  if (hasAnswerForCurrentQ) {
+    btn.style.display = '';
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+// === Nav ===
+document.getElementById('replay-btn').addEventListener('click', async () => {
+  stopAudio();
+  if (currentIdx < 0) { await playGreeting(); return; }
+  const res = await fetch(`/api/question/${currentIdx}`);
+  const data = await res.json();
+  await playAudio(data.text, data.audio_url);
+});
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  hasAnswerForCurrentQ = false;
+  appendMode = false;
+  showAddMoreButton();
+  loadQuestion(currentIdx + 1);
+});
+
+document.getElementById('addmore-btn').addEventListener('click', async () => {
+  appendMode = true;
+  debug('info', `Q${currentIdx + 1}: Add more → re-recording in append mode`);
+  document.getElementById('status').textContent = 'Recording more… speak, then click mic to stop.';
+  await startRecording();
+});
+
+// === Edit transcript after STT ===
+let lastSavedValue = '';        // for dirty detection
+let serverBaseline = '';        // the last value the server stored (= undo target)
+const transcriptTa = document.getElementById('transcript-text');
+const saveBtn = document.getElementById('save-edit-btn');
+const undoBtn = document.getElementById('undo-edit-btn');
+const editStatus = document.getElementById('edit-status');
+
+function refreshEditState() {
+  const current = transcriptTa.value;
+  const dirty = current !== lastSavedValue;
+  const differsFromBaseline = current !== serverBaseline;
+
+  if (dirty) {
+    transcriptTa.classList.add('dirty');
+    transcriptTa.classList.remove('saved');
+    saveBtn.disabled = false;
+    editStatus.textContent = '— unsaved';
+    editStatus.className = 'status-text dirty';
+  } else {
+    transcriptTa.classList.remove('dirty');
+    transcriptTa.classList.add('saved');
+    saveBtn.disabled = true;
+    editStatus.textContent = '— saved';
+    editStatus.className = 'status-text saved';
+  }
+
+  // Undo is enabled when current text differs from what the server has,
+  // AND there are no unsaved changes (cleaner UX: save or revert the
+  // current edits before undoing further back).
+  undoBtn.disabled = !differsFromBaseline || dirty;
+  if (!differsFromBaseline) {
+    undoBtn.title = 'Nothing to undo — text matches the server';
+  } else if (dirty) {
+    undoBtn.title = 'Save or discard your current changes first';
+  } else {
+    undoBtn.title = 'Revert to the last saved text (undo your edits)';
+  }
+}
+
+transcriptTa.addEventListener('input', refreshEditState);
+
+// Save on Cmd/Ctrl+Enter
+transcriptTa.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    if (!saveBtn.disabled) saveBtn.click();
+  }
+});
+
+saveBtn.addEventListener('click', async () => {
+  if (currentIdx < 0) return;  // can't edit greeting
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Saving…';
+  editStatus.textContent = '— saving…';
+  editStatus.className = 'status-text';
+  try {
+    const r = await fetch('/api/answer/edit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sid: SID,
+        index: currentIdx,
+        transcript: transcriptTa.value,
+      }),
+    });
+    if (r.ok) {
+      const data = await r.json();
+      lastSavedValue = data.transcript;
+      serverBaseline = data.transcript;
+      transcriptTa.value = data.transcript;
+      refreshEditState();
+      editStatus.textContent = data.transcript !== serverBaseline ? '— saved (edited)' : '— saved';
+      editStatus.className = 'status-text saved';
+      debug('info', `  edit saved for Q${currentIdx + 1} (${data.transcript.length} chars)`);
+    } else {
+      const err = await r.json().catch(() => ({ error: 'unknown' }));
+      editStatus.textContent = '— save failed';
+      editStatus.className = 'status-text dirty';
+      saveBtn.disabled = false;
+      document.getElementById('status').textContent = 'Save failed: ' + (err.error || r.status);
+      debug('err', `  edit save failed: ${r.status} ${JSON.stringify(err)}`);
+    }
+  } catch (e) {
+    editStatus.textContent = '— save failed';
+    editStatus.className = 'status-text dirty';
+    saveBtn.disabled = false;
+    debug('err', `  edit save exception: ${e.message}`);
+  } finally {
+    saveBtn.textContent = 'Save edit';
+  }
+});
+
+undoBtn.addEventListener('click', async () => {
+  if (!serverBaseline) return;
+  if (undoBtn.disabled) return;
+  debug('info', `  undo edits for Q${currentIdx + 1} → reverting to server baseline`);
+  transcriptTa.value = serverBaseline;
+  // This will mark the box as clean (current == lastSavedValue == serverBaseline)
+  refreshEditState();
+  // If somehow the textarea is still dirty (shouldn't be), no save needed.
+  if (!saveBtn.disabled) {
+    saveBtn.click();
+  }
+});
+
+// === Finish ===
+let pendingFollowup = null;  // the M3-picked follow-up dict (or null)
+
+async function finishInterview() {
+  document.getElementById('interview-area').style.display = 'none';
+  document.getElementById('finish-area').style.display = 'block';
+  Array.from(progressEl.children).forEach(d => { d.classList.remove('active'); d.classList.add('done'); });
+
+  document.getElementById('finish-status').textContent = 'Extracting your CV from the transcript…';
+  try {
+    const r = await fetch('/api/finish', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sid: SID }),
+    });
+    if (!r.ok) {
+      const data = await r.json();
+      document.getElementById('finish-status').textContent = 'Error: ' + (data.error || 'unknown');
+      document.getElementById('finish-status').classList.add('error');
+      debug('err', `  /api/finish failed: ${r.status} ${JSON.stringify(data)}`);
+      return;
+    }
+    const data = await r.json();
+    debug('info', `  /api/finish OK | sections=${Object.keys(data.cv || {}).join(',')} | followup=${data.followup ? data.followup.id : 'none'}`);
+
+    if (data.followup) {
+      // M3 thinks we need one more question. Show it as Q8 and let the user record.
+      pendingFollowup = data.followup;
+      debug('info', `  followup presented: ${pendingFollowup.id} — ${pendingFollowup.question.slice(0, 60)}...`);
+      showFollowupQuestion(pendingFollowup);
+    } else {
+      // No follow-up needed — straight to preview
+      window.location.href = '/preview/' + SID;
+    }
+  } catch (e) {
+    document.getElementById('finish-status').textContent = 'Network error: ' + e.message;
+    document.getElementById('finish-status').classList.add('error');
+    debug('err', `  /api/finish exception: ${e.message}`);
+  }
+}
+
+function showFollowupQuestion(f) {
+  // Switch UI back to interview mode, but for Q8
+  document.getElementById('finish-area').style.display = 'none';
+  document.getElementById('interview-area').style.display = 'block';
+
+  // Update the progress dots
+  Array.from(progressEl.children).forEach(d => { d.classList.remove('active'); d.classList.add('done'); });
+  const extraDot = document.createElement('div');
+  extraDot.className = 'dot active';
+  extraDot.title = f.section;
+  progressEl.appendChild(extraDot);
+
+  // Show the follow-up question
+  currentIdx = TOTAL_QUESTIONS;  // signals "out of the fixed 7" — /api/answer accepts arbitrary idx
+  updateProgress();
+  document.getElementById('section-label').textContent = `Bonus — ${f.section}`;
+  document.getElementById('question-text').textContent = f.question;
+
+  const hintEl = document.getElementById('question-hint');
+  if (f.hint) { hintEl.textContent = f.hint; hintEl.style.display = 'block'; }
+  else { hintEl.style.display = 'none'; }
+
+  document.getElementById('status').textContent = 'Optional bonus question — answer or skip';
+  document.getElementById('transcript-box').classList.remove('show');
+  const ta = document.getElementById('transcript-text');
+  ta.value = '';
+  ta.classList.remove('dirty', 'saved');
+  document.getElementById('save-edit-btn').disabled = true;
+  document.getElementById('undo-edit-btn').disabled = true;
+  document.getElementById('edit-status').textContent = '— saved';
+  lastSavedValue = '';
+  serverBaseline = '';
+  hasAnswerForCurrentQ = false;
+
+  // Show the mic + Add More + Skip buttons for the followup
+  document.getElementById('mic-btn').classList.remove('hidden');
+  document.getElementById('mic-btn').disabled = false;
+
+  // Change the Next button to a Finish button, and add a Skip option
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.textContent = 'Finish →';
+  nextBtn.onclick = () => finishWithFollowup();
+
+  // Inject (or re-find) a skip button
+  let skipBtn = document.getElementById('skip-btn');
+  if (!skipBtn) {
+    skipBtn = document.createElement('button');
+    skipBtn.id = 'skip-btn';
+    skipBtn.className = 'btn';
+    skipBtn.textContent = 'Skip';
+    nextBtn.parentNode.insertBefore(skipBtn, nextBtn);
+  }
+  skipBtn.style.display = '';
+  skipBtn.onclick = async () => {
+    if (!confirm('Skip this bonus question? Your CV will be ready without it.')) return;
+    debug('info', `  user skipped followup: ${f.id}`);
+    try {
+      const r = await fetch('/api/followup/skip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sid: SID }),
+      });
+      if (r.ok) {
+        window.location.href = '/preview/' + SID;
+      } else {
+        const err = await r.json().catch(() => ({}));
+        document.getElementById('status').textContent = 'Skip failed: ' + (err.error || r.status);
+      }
+    } catch (e) {
+      document.getElementById('status').textContent = 'Network error: ' + e.message;
+    }
+  };
+
+  // TTS play the followup question
+  tts_synthesize_client(f.question).then(audioUrl => {
+    playAudio(f.question, audioUrl);
+  });
+}
+
+async function finishWithFollowup() {
+  if (!pendingFollowup) return;
+  // The user already recorded and uploaded via /api/answer with append=false.
+  // Now just call /api/followup to trigger the re-extraction.
+  document.getElementById('status').textContent = 'Re-extracting your CV with the bonus answer…';
+  document.getElementById('next-btn').disabled = true;
+  try {
+    const r = await fetch('/api/followup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sid: SID }),
+    });
+    if (r.ok) {
+      window.location.href = '/preview/' + SID;
+    } else {
+      const err = await r.json().catch(() => ({}));
+      document.getElementById('status').textContent = 'Re-extract failed: ' + (err.error || r.status);
+      document.getElementById('next-btn').disabled = false;
+    }
+  } catch (e) {
+    document.getElementById('status').textContent = 'Network error: ' + e.message;
+    document.getElementById('next-btn').disabled = false;
+  }
+}
+
+// Client-side TTS synth helper — calls /api/tts to get the audio URL for arbitrary text.
+// Returns null if the server has no TTS key (so the caller falls back to text-only display).
+async function tts_synthesize_client(text) {
+  try {
+    const r = await fetch('/api/tts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    if (!r.ok) return null;
+    const data = await r.json();
+    return data.audio_url || null;
+  } catch (e) {
+    debug('warn', `  /api/tts failed: ${e.message} — falling back to no-audio`);
+    return null;
+  }
+}
+
+// === Boot ===
+playGreeting();
+</script>
+</body>
+</html>

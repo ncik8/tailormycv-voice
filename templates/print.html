@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ cv.personal.name or 'CV' }} — RezMyCV</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* Print-friendly CV view. No edit UI, no chrome. */
+  :root {
+    --text: #0a0a0a;
+    --text-2: rgba(10,10,10,.7);
+    --text-3: rgba(10,10,10,.45);
+    --border: #d0d0cb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text);
+    line-height: 1.55;
+    background: #fff;
+    padding: 32px;
+  }
+  .cv { max-width: 780px; margin: 0 auto; }
+  .name { font-size: 30px; font-weight: 500; margin-bottom: 4px; letter-spacing: -0.01em; }
+  .title-line { color: var(--text-2); font-size: 15px; margin-bottom: 4px; }
+  .contact { color: var(--text-3); font-size: 13px; margin-bottom: 24px; }
+  .contact a { color: var(--text-3); text-decoration: none; }
+  h2 {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-family: 'JetBrains Mono', monospace;
+    margin: 28px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  h2:first-of-type { margin-top: 0; }
+  .summary { font-size: 14px; line-height: 1.6; }
+  .exp-block { margin-bottom: 18px; }
+  .exp-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .exp-title { font-weight: 600; font-size: 14px; }
+  .exp-dates { color: var(--text-3); font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+  .exp-company { color: var(--text-2); font-size: 13px; margin-bottom: 6px; }
+  .exp-highlights { list-style: none; padding-left: 0; }
+  .exp-highlights li {
+    position: relative;
+    padding-left: 14px;
+    margin-bottom: 4px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .exp-highlights li::before { content: "—"; position: absolute; left: 0; color: var(--text-3); }
+  .skills-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .skill {
+    background: #f5f5f0;
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    font-size: 12px;
+  }
+  .projects-list { font-size: 13px; }
+
+  /* Print rules: hide the floating button, force page breaks sensibly */
+  @media print {
+    body { padding: 0; }
+    .cv { max-width: 100%; }
+    .no-print { display: none !important; }
+    h2 { page-break-after: avoid; }
+    .exp-block { page-break-inside: avoid; }
+  }
+  .no-print {
+    position: fixed; top: 16px; right: 16px;
+    background: #0a0a0a; color: #fff;
+    padding: 10px 16px; font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    border: 0; cursor: pointer;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .no-print:hover { background: #2a2a2a; }
+</style>
+</head>
+<body>
+<button class="no-print" onclick="window.print()">Print / Save as PDF</button>
+
+<div class="cv">
+  <div class="name">{{ cv.personal.name or 'Your Name' }}</div>
+  {% if cv.personal.title %}<div class="title-line">{{ cv.personal.title }}</div>{% endif %}
+  <div class="contact">
+    {% if cv.personal.location %}{{ cv.personal.location }}{% endif %}
+    {% if cv.personal.email %} · {{ cv.personal.email }}{% endif %}
+    {% if cv.personal.phone %} · {{ cv.personal.phone }}{% endif %}
+    {% if cv.personal.linkedin %} · <a href="{{ cv.personal.linkedin }}">{{ cv.personal.linkedin }}</a>{% endif %}
+  </div>
+
+  {% if cv.summary %}
+  <h2>Summary</h2>
+  <div class="summary">{{ cv.summary }}</div>
+  {% endif %}
+
+  {% if cv.experience and cv.experience|length > 0 %}
+  <h2>Experience</h2>
+  {% for exp in cv.experience %}
+  <div class="exp-block">
+    <div class="exp-head">
+      <div class="exp-title">{{ exp.title or 'Role' }}{% if exp.company %} — {{ exp.company }}{% endif %}</div>
+      <div class="exp-dates">{{ exp.start or '' }}{% if exp.end %} – {{ exp.end }}{% endif %}</div>
+    </div>
+    {% if exp.context %}<div class="exp-company">{{ exp.context }}</div>{% endif %}
+    {% if exp.highlights and exp.highlights|length > 0 %}
+    <ul class="exp-highlights">
+      {% for h in exp.highlights %}<li>{{ h }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if cv.skills and cv.skills|length > 0 %}
+  <h2>Skills</h2>
+  <div class="skills-list">
+    {% for s in cv.skills %}<div class="skill">{{ s }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if cv.tools and cv.tools|length > 0 %}
+  <h2>Tools &amp; Technologies</h2>
+  <div class="skills-list">
+    {% for s in cv.tools %}<div class="skill">{{ s }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if cv.education and cv.education|length > 0 %}
+  <h2>Education</h2>
+  {% for ed in cv.education %}
+  <div class="exp-block">
+    <div class="exp-head">
+      <div class="exp-title">{{ ed.degree or 'Degree' }}{% if ed.school %} — {{ ed.school }}{% endif %}</div>
+      <div class="exp-dates">{{ ed.year or '' }}</div>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if cv.certifications and cv.certifications|length > 0 %}
+  <h2>Certifications</h2>
+  <ul class="exp-highlights">
+    {% for c in cv.certifications %}<li>{{ c }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if cv.languages and cv.languages|length > 0 %}
+  <h2>Languages</h2>
+  <div class="contact">{{ cv.languages|join(' · ') }}</div>
+  {% endif %}
+
+  {% if cv.projects and cv.projects|length > 0 %}
+  <h2>Projects</h2>
+  <div class="projects-list">
+  {% for p in cv.projects %}
+  <div class="exp-block">
+    <div class="exp-title">{{ p.name }}</div>
+    {% if p.description %}<div class="exp-company">{{ p.description }}</div>{% endif %}
+  </div>
+  {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<script>
+// Auto-trigger print dialog after a short delay so the page paints first.
+// Users can also click the "Print / Save as PDF" button.
+window.addEventListener('load', () => {
+  setTimeout(() => window.print(), 400);
+});
+</script>
+</body>
+</html>
